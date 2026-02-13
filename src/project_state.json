@@ -1,0 +1,188 @@
+{
+  "schemaVersion": "1.0.0",
+  "projectStateVersion": 9,
+  "summary": "Photography prints e-commerce website with captivating home page and store section; Stripe payments; product variants by size; physical shipping with free shipping; full Gelato catalog sync and automatic order fulfillment via Gelato API.",
+  "architectural_notes": [
+    "Do not store or log secret API keys in code or chat transcripts; use secure environment variables/secrets management for the Gelato API key.",
+    "Gelato catalog sync can be manually triggered via the admin-only page at route `/admin/sync` (requires signing in with Internet Identity).",
+    "For troubleshooting generic production deployment failures, a full clean rebuild + redeploy may be performed with canister state reset (note: this wipes existing canister state/data)."
+  ],
+  "known_issues": [
+    "Initial build attempt failed with platform error: 'AI couldn't process your request successfully. Try simplifying or rewording it.'",
+    "Production deployment failed with generic message: '🙏 Production deployment failed: Deployment error' when deploying a new version (no preceding config/code changes reported)."
+  ],
+  "isFixRequest": true,
+  "existing_features": [
+    {
+      "id": "feature-create-a-captivating-marketing-home-page-for-the-photography-prints-website-that-clearly-introduces-the-brand-highlights-featured-prints-and-includes-primary-calls-to-action-to-browse-the-store-and-view-print-details",
+      "title": "Create a captivating marketing home page for the photography prints website that clearly introduces the brand, highlights featured prints, and includes primary calls-to-action to browse the store and view print details.",
+      "reqIds": [
+        "REQ-1"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-implement-a-store-section-that-lists-photography-prints-and-supports-selecting-and-purchasing-different-size-variants-for-each-print",
+      "title": "Implement a Store section that lists photography prints and supports selecting and purchasing different size variants for each print.",
+      "reqIds": [
+        "REQ-2"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-integrate-stripe-checkout-for-payments-and-ensure-customers-provide-a-shipping-address-during-checkout-for-physical-shipment",
+      "title": "Integrate Stripe Checkout for payments and ensure customers provide a shipping address during checkout for physical shipment.",
+      "reqIds": [
+        "REQ-3"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-offer-free-shipping-to-customers-no-shipping-fees-charged-at-checkout",
+      "title": "Offer free shipping to customers (no shipping fees charged at checkout).",
+      "reqIds": [
+        "REQ-4"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-add-an-admin-only-control-surface-to-trigger-and-monitor-gelato-catalog-sync-status-and-last-sync-timestamp-no-third-party-admin-auth-use-the-app-s-authenticated-identity",
+      "title": "Add an admin-only control surface to trigger and monitor Gelato catalog sync status and last sync timestamp (no third-party admin auth; use the app’s authenticated identity).",
+      "reqIds": [
+        "REQ-6"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-implement-a-coherent-distinctive-visual-theme-colors-typography-spacing-and-component-styling-suitable-for-a-premium-photography-print-store-and-apply-it-consistently-across-the-home-page-store-and-checkout-entry-points-avoid-a-blue-purple-default-palette",
+      "title": "Implement a coherent, distinctive visual theme (colors, typography, spacing, and component styling) suitable for a premium photography print store and apply it consistently across the home page, store, and checkout entry points (avoid a blue/purple default palette).",
+      "reqIds": [
+        "REQ-7"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-add-basic-storefront-flows-product-browsing-product-detail-cart-optional-if-using-direct-checkout-and-an-order-confirmation-page-that-clearly-states-the-order-will-be-shipped-as-a-physical-print-no-digital-downloads",
+      "title": "Add basic storefront flows: product browsing, product detail, cart (optional if using direct checkout), and an order confirmation page that clearly states the order will be shipped as a physical print (no digital downloads).",
+      "reqIds": [
+        "REQ-8"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-render-generated-static-images-logo-hero-from-frontend-public-assets-generated-in-the-home-page-and-site-header-footer-as-appropriate",
+      "title": "Render generated static images (logo/hero) from frontend/public/assets/generated in the Home page and site header/footer as appropriate.",
+      "reqIds": [
+        "REQ-9"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-make-the-project-deployable-again-by-performing-a-clean-rebuild-pass-across-frontend-and-backend-identify-and-fix-any-compilation-type-check-build-issues-that-could-cause-a-generic-production-deployment-failure-when-deploying-a-new-version-without-changing-the-app-s-intended-features-or-flows",
+      "title": "Make the project deployable again by performing a clean rebuild pass across frontend and backend: identify and fix any compilation/type-check/build issues that could cause a generic production deployment failure when deploying a new version, without changing the app’s intended features or flows.",
+      "reqIds": [
+        "REQ-10"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-audit-and-correct-any-frontend-routing-imports-and-module-alias-usage-so-the-app-builds-reliably-in-production-e-g-ensure-any-path-aliases-like-are-correctly-supported-by-the-build-configuration-and-all-referenced-files-exist-with-correct-casing",
+      "title": "Audit and correct any frontend routing, imports, and module alias usage so the app builds reliably in production (e.g., ensure any path aliases like '@/…' are correctly supported by the build configuration, and all referenced files exist with correct casing).",
+      "reqIds": [
+        "REQ-11"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-deploy-the-current-application-version-to-the-internet-computer-production-environment-and-ensure-the-deployment-completes-without-errors-including-canister-install-upgrade",
+      "title": "Deploy the current application version to the Internet Computer production environment and ensure the deployment completes without errors (including canister install/upgrade).",
+      "reqIds": [
+        "REQ-13"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-add-confirm-a-repeatable-pre-deploy-validation-step-that-detects-common-causes-of-production-deployment-failures-before-deploying-clean-build-type-check-and-deterministic-canister-build-upgrade-readiness",
+      "title": "Add/confirm a repeatable pre-deploy validation step that detects common causes of production deployment failures before deploying (clean build, type-check, and deterministic canister build/upgrade readiness).",
+      "reqIds": [
+        "REQ-14"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-after-production-deployment-perform-a-minimal-smoke-test-of-critical-user-facing-flows-and-document-any-required-production-configuration-steps-that-must-be-done-via-the-app-ui-e-g-stripe-admin-setup-before-the-store-can-accept-orders",
+      "title": "After production deployment, perform a minimal smoke test of critical user-facing flows and document any required production configuration steps that must be done via the app UI (e.g., Stripe admin setup) before the store can accept orders.",
+      "reqIds": [
+        "REQ-15"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-document-a-repeatable-clean-rebuild-state-reset-redeploy-procedure-for-production-deployments-including-the-exact-commands-to-1-clean-install-dependencies-2-type-check-build-the-frontend-3-build-the-motoko-canister-deterministically-and-4-redeploy-using-a-full-canister-state-reset-reinstall-when-an-upgrade-fails-with-a-generic-install-upgrade-error",
+      "title": "Document a repeatable “clean rebuild + state reset + redeploy” procedure for production deployments, including the exact commands to (1) clean/install dependencies, (2) type-check/build the frontend, (3) build the Motoko canister deterministically, and (4) redeploy using a full canister state reset (reinstall) when an upgrade fails with a generic install/upgrade error.",
+      "reqIds": [
+        "REQ-16"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-add-a-short-troubleshooting-section-to-the-deployment-validation-documentation-that-explains-when-to-choose-an-upgrade-vs-a-state-reset-reinstall-e-g-generic-upgrade-install-errors-and-references-the-existing-production-smoke-test-checklist-to-run-immediately-after-a-successful-redeploy",
+      "title": "Add a short troubleshooting section to the deployment validation documentation that explains when to choose an upgrade vs a state-reset reinstall (e.g., generic upgrade/install errors), and references the existing production smoke test checklist to run immediately after a successful redeploy.",
+      "reqIds": [
+        "REQ-17"
+      ],
+      "version": 1
+    }
+  ],
+  "new_feature_requests": [
+    {
+      "id": "AR-1",
+      "summary": "Create a captivating home page for the photography prints website",
+      "reqIds": [],
+      "status": "pending"
+    },
+    {
+      "id": "AR-2",
+      "summary": "Store section with prints available for purchase in multiple size variants",
+      "reqIds": [],
+      "status": "pending"
+    },
+    {
+      "id": "AR-3",
+      "summary": "Stripe checkout integration for payments",
+      "reqIds": [],
+      "status": "pending"
+    },
+    {
+      "id": "AR-4",
+      "summary": "Collect shipping address at checkout and support physical shipping with free shipping",
+      "reqIds": [],
+      "status": "pending"
+    },
+    {
+      "id": "AR-5",
+      "summary": "Integrate Gelato API for full catalog sync and automatic order fulfillment",
+      "reqIds": [],
+      "status": "pending"
+    },
+    {
+      "id": "AR-10",
+      "summary": "Integrate Gelato API for (1) syncing the entire Gelato catalog into the app’s product listings and (2) automatic order fulfillment after successful Stripe payment.",
+      "reqIds": [
+        "REQ-5"
+      ],
+      "status": "pending"
+    },
+    {
+      "id": "AR-13",
+      "summary": "Audit and correct any backend HTTP outcall usage and error handling so the canister build remains deterministic and does not fail during installation/upgrade due to traps or invalid declarations.",
+      "reqIds": [
+        "REQ-12"
+      ],
+      "status": "pending"
+    }
+  ],
+  "projectName": "Photography prints store: Gelato catalog sync + Stripe checkout + free-shipping physical fulfillment",
+  "clarification_mode": "instant",
+  "clarification_rounds": 0
+}

@@ -1,0 +1,63 @@
+{
+  "kind": "build_request",
+  "title": "Add documented clean rebuild + state-reset redeploy procedure to resolve generic production deployment errors",
+  "priority": "high",
+  "requirements": [
+    {
+      "id": "REQ-16",
+      "text": "Document a repeatable “clean rebuild + state reset + redeploy” procedure for production deployments, including the exact commands to (1) clean/install dependencies, (2) type-check/build the frontend, (3) build the Motoko canister deterministically, and (4) redeploy using a full canister state reset (reinstall) when an upgrade fails with a generic install/upgrade error.",
+      "target": "both",
+      "source": {
+        "messageIds": [
+          "recent-5",
+          "recent-6",
+          "recent-7"
+        ],
+        "quotes": [
+          "The fastest fix now is this: do another clean rebuild + redeploy cycle, but this time *reset all canister state* so the install step can run cleanly.",
+          "Want me to run a full clean rebuild with state reset now?",
+          "Ok"
+        ]
+      },
+      "acceptanceCriteria": [
+        "`frontend/DEPLOY_VALIDATION.md` contains a complete, copy/paste-ready command sequence (not truncated) that covers clean install, build/type-check, and canister build steps from the project root.",
+        "The documentation explicitly includes a production redeploy command/path that resets canister state (reinstall) and clearly warns that this will wipe canister state.",
+        "The documented steps do not instruct users to modify or commit secret keys; they explicitly remind that secrets must not be logged or committed.",
+        "A developer following the doc can reproduce the intended “clean rebuild + state reset + redeploy” workflow without guessing missing steps."
+      ]
+    },
+    {
+      "id": "REQ-17",
+      "text": "Add a short troubleshooting section to the deployment validation documentation that explains when to choose an upgrade vs a state-reset reinstall (e.g., generic upgrade/install errors), and references the existing production smoke test checklist to run immediately after a successful redeploy.",
+      "target": "frontend",
+      "source": {
+        "messageIds": [
+          "recent-4",
+          "recent-5"
+        ],
+        "quotes": [
+          "🙏 Launch unsuccessful: Deployment error",
+          "The deployment failed again, but the error message is too generic to pinpoint a single cause."
+        ]
+      },
+      "acceptanceCriteria": [
+        "`frontend/DEPLOY_VALIDATION.md` includes guidance for choosing between normal deploy/upgrade and a state-reset reinstall based on symptoms (e.g., repeated generic deployment errors).",
+        "The doc links to or explicitly references `frontend/PRODUCTION_SMOKE_TEST_CHECKLIST.md` as the required post-deploy verification step."
+      ]
+    }
+  ],
+  "constraints": [
+    "Backend must remain a single Motoko actor; keep all Motoko logic in `backend/main.mo`.",
+    "Do not edit files under `frontend/src/components/ui` or other paths listed in `frontend.immutablePaths`.",
+    "Use English for any user-facing text added or updated."
+  ],
+  "nonGoals": [
+    "Adding new product/storefront features unrelated to deployment reliability.",
+    "Changing the existing Stripe/Gelato/user-profile behavior as part of this work.",
+    "Introducing external monitoring/alerting services."
+  ],
+  "imageRequirements": {
+    "required": [],
+    "edits": []
+  }
+}

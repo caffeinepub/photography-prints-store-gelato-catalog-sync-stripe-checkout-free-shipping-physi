@@ -1,0 +1,55 @@
+{
+  "kind": "spec_vs_diff_report",
+  "version": "1.0",
+  "generatedAt": "2026-02-13T08:44:31.454Z",
+  "summary": "The diff does not implement the requested deployment documentation updates in a complete, copy/paste-ready way. `frontend/DEPLOY_VALIDATION.md` appears to have been started but is truncated/unfinished in the provided diff summary, and there is no visible troubleshooting section or reference to the production smoke test checklist. Several unrelated code changes were made in backend and frontend utilities/pages that were not requested by the BuildRequest.",
+  "missing_requirements": [
+    {
+      "id": "REQ-16",
+      "requirement": "Document a repeatable “clean rebuild + state reset + redeploy” procedure for production deployments in `frontend/DEPLOY_VALIDATION.md`, including exact commands for clean install, frontend type-check/build, deterministic Motoko canister build, and production redeploy with full canister state reset (reinstall) including an explicit warning about wiping canister state; also remind not to log/commit secrets.",
+      "reason": "The `frontend/DEPLOY_VALIDATION.md` content shown is incomplete/truncated right after starting the “Clean Install” section and does not provide the complete command sequence, reinstall/state-wipe warning, deterministic Motoko build steps, or explicit secrets guidance in the visible diff summary.",
+      "evidence": [
+        "frontend/DEPLOY_VALIDATION.md (shows only header and start of section: '### 1. Clean Install' followed by an empty code block start)"
+      ]
+    },
+    {
+      "id": "REQ-17",
+      "requirement": "Add a troubleshooting section to `frontend/DEPLOY_VALIDATION.md` explaining when to choose upgrade vs state-reset reinstall (e.g., generic install/upgrade errors) and reference `frontend/PRODUCTION_SMOKE_TEST_CHECKLIST.md` as required post-deploy verification.",
+      "reason": "No troubleshooting section or guidance is visible in the provided `frontend/DEPLOY_VALIDATION.md` snippet, and there is no visible link/reference to `frontend/PRODUCTION_SMOKE_TEST_CHECKLIST.md` in the diff summary.",
+      "evidence": [
+        "frontend/DEPLOY_VALIDATION.md (no visible troubleshooting content or checklist reference in the shown content)"
+      ]
+    }
+  ],
+  "hallucinated_features": [
+    {
+      "description": "Backend Motoko actor logic changes unrelated to deployment documentation (e.g., authorization/user profile/products/Stripe logic present/modified).",
+      "reason": "BuildRequest is documentation-only for deploy procedure; it explicitly lists non-goals like changing Stripe/Gelato/user-profile behavior as part of this work.",
+      "evidence": [
+        "backend/main.mo"
+      ]
+    },
+    {
+      "description": "Added/expanded URL parameter parsing and session storage utilities (including hash routing support and removing parameters from hash).",
+      "reason": "Not requested by REQ-16/REQ-17; unrelated to deployment documentation.",
+      "evidence": [
+        "frontend/src/utils/urlParams.ts"
+      ]
+    },
+    {
+      "description": "Broad set of frontend feature/component changes summarized (checkout flow, admin sync error handling, theme/CSS, etc.).",
+      "reason": "Not requested; BuildRequest is specifically about adding deployment validation + troubleshooting documentation.",
+      "evidence": [
+        "frontend-file-summaries.txt"
+      ]
+    }
+  ],
+  "confidence": 0.72,
+  "changed_files": [
+    "backend/main.mo",
+    "frontend-file-summaries.txt",
+    "frontend/DEPLOY_VALIDATION.md",
+    "frontend/src/utils/urlParams.ts",
+    "project_state.json"
+  ]
+}

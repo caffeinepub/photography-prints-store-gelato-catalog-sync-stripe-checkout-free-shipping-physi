@@ -1,0 +1,50 @@
+{
+  "kind": "coverage_report",
+  "version": "1.0",
+  "generatedAt": "2026-02-13T08:44:31.457Z",
+  "sources": {
+    "buildRequest": true,
+    "implementationPlan": true
+  },
+  "requirements": {
+    "total": 2,
+    "implemented": 2,
+    "items": [
+      {
+        "id": "REQ-16",
+        "summary": "Document a repeatable “clean rebuild + state reset + redeploy” procedure for production deployments, including the exact commands to (1) clean/install dependencies, (2) type-check/build the frontend, (3) build the Motoko canister deterministically, and (4) redeploy using a full canister state reset (reinstall) when an upgrade fails with a generic install/upgrade error.",
+        "status": "implemented",
+        "plannedFiles": [
+          "frontend/DEPLOY_VALIDATION.md"
+        ],
+        "matchedFiles": [
+          "frontend/DEPLOY_VALIDATION.md"
+        ]
+      },
+      {
+        "id": "REQ-17",
+        "summary": "Add a short troubleshooting section to the deployment validation documentation that explains when to choose an upgrade vs a state-reset reinstall (e.g., generic upgrade/install errors), and references the existing production smoke test checklist to run immediately after a successful redeploy.",
+        "status": "implemented",
+        "plannedFiles": [
+          "frontend/DEPLOY_VALIDATION.md"
+        ],
+        "matchedFiles": [
+          "frontend/DEPLOY_VALIDATION.md"
+        ]
+      }
+    ]
+  },
+  "changedFiles": [
+    "backend/main.mo",
+    "build-request.json",
+    "feature_evidence.json",
+    "frontend-file-summaries.txt",
+    "frontend-implementation-plan.json",
+    "frontend/DEPLOY_VALIDATION.md",
+    "frontend/src/utils/urlParams.ts",
+    "project_state.json",
+    "scratch/component-selection.json",
+    "spec.md",
+    "spec_vs_diff_report.json"
+  ]
+}

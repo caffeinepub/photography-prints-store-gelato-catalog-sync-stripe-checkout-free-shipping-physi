@@ -1,2 +1,3 @@
-# photography-prints-store-gelato-catalog-sync-stripe-checkout-free-shipping-physi
-Exported from Caffeine project: Photography prints store: Gelato catalog sync + Stripe checkout + free-shipping physical fulfillment
+## 
+
+To run app build and run docker image: `docker build -t app . docker run -it --network host app`

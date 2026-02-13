@@ -1,0 +1,39 @@
+{
+  "kind": "implementation_plan",
+  "version": "1.0",
+  "title": "Document clean rebuild + state-reset redeploy workflow for production deployments",
+  "requirements": [
+    {
+      "id": "REQ-16",
+      "summary": "Add a complete, copy/paste-ready clean rebuild + deterministic canister build + state-reset reinstall redeploy procedure for resolving generic production install/upgrade failures.",
+      "acceptanceCriteria": [
+        "`frontend/DEPLOY_VALIDATION.md` contains a complete, copy/paste-ready command sequence (not truncated) that covers clean install, build/type-check, and canister build steps from the project root.",
+        "The documentation explicitly includes a production redeploy command/path that resets canister state (reinstall) and clearly warns that this will wipe canister state.",
+        "The documented steps do not instruct users to modify or commit secret keys; they explicitly remind that secrets must not be logged or committed.",
+        "A developer following the doc can reproduce the intended “clean rebuild + state reset + redeploy” workflow without guessing missing steps."
+      ],
+      "file_operations": [
+        {
+          "path": "frontend/DEPLOY_VALIDATION.md",
+          "operation": "modify",
+          "description": "Expand the deployment validation doc to include an explicit, end-to-end “clean rebuild + state reset + redeploy” section with a complete command sequence (run from repo root) covering: (1) clean dependency install (including removing local build artifacts as appropriate), (2) frontend type-check + build commands, (3) deterministic Motoko canister build commands, and (4) production redeploy commands including a full canister state reset via reinstall for cases where upgrade fails with a generic install/upgrade error. Include an explicit WARNING that reinstall wipes all canister state, and add explicit guidance to avoid logging/committing secrets (e.g., Stripe keys, environment values). Ensure the commands are copy/paste-ready and not truncated."
+        }
+      ]
+    },
+    {
+      "id": "REQ-17",
+      "summary": "Add troubleshooting guidance for choosing upgrade vs state-reset reinstall and reference the post-deploy smoke test checklist.",
+      "acceptanceCriteria": [
+        "`frontend/DEPLOY_VALIDATION.md` includes guidance for choosing between normal deploy/upgrade and a state-reset reinstall based on symptoms (e.g., repeated generic deployment errors).",
+        "The doc links to or explicitly references `frontend/PRODUCTION_SMOKE_TEST_CHECKLIST.md` as the required post-deploy verification step."
+      ],
+      "file_operations": [
+        {
+          "path": "frontend/DEPLOY_VALIDATION.md",
+          "operation": "modify",
+          "description": "Add a short “Troubleshooting” section explaining when to choose a normal upgrade vs a state-reset reinstall (e.g., repeated generic install/upgrade failures, suspected incompatible state/migrations). Explicitly reference `frontend/PRODUCTION_SMOKE_TEST_CHECKLIST.md` as the required immediate post-redeploy verification step, and include a reminder to run it after both upgrade and reinstall deploy paths."
+        }
+      ]
+    }
+  ]
+}
