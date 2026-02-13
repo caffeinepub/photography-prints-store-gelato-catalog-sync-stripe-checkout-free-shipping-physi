@@ -208,59 +208,74 @@ export function getSecretParameter(paramName: string): string | null {
 }
 
 /**
- * List of secret parameter names that should never appear in redirect URLs
- * These are filtered out to prevent leaking sensitive data through Stripe redirects
+ * List of sensitive parameter names that should be filtered from URLs
+ * These parameters contain secrets, tokens, or other sensitive data
  */
-const SECRET_PARAMS = [
+const SENSITIVE_PARAMS = [
     'caffeineAdminToken',
     'adminToken',
     'token',
-    'secret',
     'key',
+    'secret',
+    'password',
     'apiKey',
-    'stripeKey',
+    'api_key',
+    'access_token',
+    'refresh_token',
 ];
 
 /**
+ * Checks if a parameter name is sensitive and should be filtered
+ *
+ * @param paramName - The parameter name to check
+ * @returns True if the parameter is sensitive
+ */
+function isSensitiveParam(paramName: string): boolean {
+    const lowerName = paramName.toLowerCase();
+    return SENSITIVE_PARAMS.some(sensitive => lowerName.includes(sensitive.toLowerCase()));
+}
+
+/**
  * Generates a production-safe return URL for Stripe checkout
- * Preserves non-secret routing parameters (like canister IDs) while filtering out sensitive data
+ * Preserves non-secret routing parameters while filtering out sensitive data
  *
- * Security features:
- * - Filters out all secret parameters to prevent leakage
- * - Preserves legitimate routing parameters needed for IC canister routing
- * - Generates absolute URLs required by Stripe
- *
- * @param path - The path to redirect to (e.g., '/payment-success')
- * @returns A complete, production-safe URL suitable for Stripe redirect
+ * @param path - The path to return to (e.g., '/payment-success')
+ * @returns A complete URL with protocol, host, and filtered parameters
  *
  * @example
- * // On IC with canister routing: https://xyz.ic0.app/?canisterId=abc123
+ * // Current URL: https://app.com/#/store?category=prints&caffeineAdminToken=xxx
  * // generateSafeReturnUrl('/payment-success')
- * // Returns: https://xyz.ic0.app/payment-success?canisterId=abc123
+ * // Returns: https://app.com/payment-success?category=prints
  */
 export function generateSafeReturnUrl(path: string): string {
     const baseUrl = `${window.location.protocol}//${window.location.host}`;
     
-    // Get current query parameters
+    // Extract non-sensitive parameters from current URL
     const currentParams = new URLSearchParams(window.location.search);
-    
-    // Filter out secret parameters
     const safeParams = new URLSearchParams();
+    
+    // Filter out sensitive parameters
     currentParams.forEach((value, key) => {
-        // Only include non-secret parameters
-        if (!SECRET_PARAMS.includes(key) && !key.toLowerCase().includes('secret') && !key.toLowerCase().includes('token')) {
+        if (!isSensitiveParam(key)) {
             safeParams.set(key, value);
         }
     });
     
-    // Build the return URL
-    const queryString = safeParams.toString();
-    const fullPath = path.startsWith('/') ? path : `/${path}`;
-    
-    if (queryString) {
-        return `${baseUrl}${fullPath}?${queryString}`;
+    // Also check hash-based routing parameters
+    const hash = window.location.hash;
+    const queryStartIndex = hash.indexOf('?');
+    if (queryStartIndex !== -1) {
+        const hashQuery = hash.substring(queryStartIndex + 1);
+        const hashParams = new URLSearchParams(hashQuery);
+        
+        hashParams.forEach((value, key) => {
+            if (!isSensitiveParam(key) && !safeParams.has(key)) {
+                safeParams.set(key, value);
+            }
+        });
     }
     
-    return `${baseUrl}${fullPath}`;
+    // Build the return URL
+    const queryString = safeParams.toString();
+    return queryString ? `${baseUrl}${path}?${queryString}` : `${baseUrl}${path}`;
 }
-

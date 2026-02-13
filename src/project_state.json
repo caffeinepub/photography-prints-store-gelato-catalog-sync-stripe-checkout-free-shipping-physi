@@ -1,15 +1,21 @@
 {
   "schemaVersion": "1.0.0",
-  "projectStateVersion": 9,
-  "summary": "Photography prints e-commerce website with captivating home page and store section; Stripe payments; product variants by size; physical shipping with free shipping; full Gelato catalog sync and automatic order fulfillment via Gelato API.",
+  "projectStateVersion": 19,
+  "summary": "Photography prints e-commerce website with captivating home page and store section; Stripe payments; product variants by size; physical shipping with free shipping; full Gelato catalog sync and automatic order fulfillment via Gelato API. Gelato sync admin UI/API access is no longer restricted by admin checks (open access).",
   "architectural_notes": [
     "Do not store or log secret API keys in code or chat transcripts; use secure environment variables/secrets management for the Gelato API key.",
     "Gelato catalog sync can be manually triggered via the admin-only page at route `/admin/sync` (requires signing in with Internet Identity).",
-    "For troubleshooting generic production deployment failures, a full clean rebuild + redeploy may be performed with canister state reset (note: this wipes existing canister state/data)."
+    "For troubleshooting generic production deployment failures, a full clean rebuild + redeploy may be performed with canister state reset (note: this wipes existing canister state/data).",
+    "/admin/sync and Gelato sync APIs are no longer protected by admin checks; access is open (no admin role required)."
   ],
   "known_issues": [
     "Initial build attempt failed with platform error: 'AI couldn't process your request successfully. Try simplifying or rewording it.'",
-    "Production deployment failed with generic message: '🙏 Production deployment failed: Deployment error' when deploying a new version (no preceding config/code changes reported)."
+    "Production deployment failed with generic message: '🙏 Production deployment failed: Deployment error' when deploying a new version (no preceding config/code changes reported).",
+    "Attempting to apply/build the change to add the user’s current Internet Identity principal as an admin failed with: 'AI was unable to implement your request.'",
+    "Admin access UI does not automatically update after granting admin; React Query isAdmin state appears cached and requires explicit refetch/invalidation.",
+    "Frontend sometimes reports 'Bad actor' / 'Actor not available' when attempting self-bootstrap admin access, likely due to authenticated actor not being initialized with Internet Identity yet.",
+    "After refreshing the page, the user reports losing admin access again (admin status appears not to persist or isAdmin check/identity handling regresses on reload).",
+    "Gelato catalog sync currently does not import real Gelato products; it replaces the catalog with two hard-coded sample products (real API response is ignored)."
   ],
   "isFixRequest": true,
   "existing_features": [
@@ -132,6 +138,86 @@
         "REQ-17"
       ],
       "version": 1
+    },
+    {
+      "id": "feature-frontend-update-the-admin-access-denied-experience-for-the-gelato-sync-page-to-support-the-new-one-time-admin-bootstrap-flow-for-the-current-authenticated-principal-including-clear-english-copy-and-a-button-to-attempt-bootstrapping-and-then-re-check-admin-status",
+      "title": "Frontend: Update the admin access-denied experience for the Gelato sync page to support the new one-time admin bootstrap flow (for the current authenticated principal), including clear English copy and a button to attempt bootstrapping and then re-check admin status.",
+      "reqIds": [
+        "REQ-19"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-frontend-backend-integration-expose-the-new-backend-bootstrap-method-through-the-generated-frontend-actor-types-and-add-a-react-query-mutation-hook-so-the-admin-sync-page-can-call-it-and-invalidate-refetch-the-existing-is-admin-query",
+      "title": "Frontend/Backend integration: Expose the new backend bootstrap method through the generated frontend actor types and add a React Query mutation/hook so the Admin Sync page can call it and invalidate/refetch the existing is-admin query.",
+      "reqIds": [
+        "REQ-20"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-frontend-update-the-admin-setup-required-experience-shown-to-authenticated-users-on-admin-sync-to-include-a-single-click-action-to-attempt-the-one-time-self-bootstrap-no-tokens-then-automatically-re-check-admin-status-and-proceed-to-the-admin-page-on-success-keep-all-user-facing-copy-in-english",
+      "title": "Frontend: Update the “Admin Setup Required” experience shown to authenticated users on /admin/sync to include a single-click action to attempt the one-time self-bootstrap (no tokens), then automatically re-check admin status and proceed to the admin page on success. Keep all user-facing copy in English.",
+      "reqIds": [
+        "REQ-23"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-build-validation-perform-a-clean-rebuild-of-backend-and-frontend-and-fix-any-compilation-type-check-build-issues-introduced-by-the-admin-changes-so-the-app-is-deployable",
+      "title": "Build validation: Perform a clean rebuild of backend and frontend and fix any compilation/type-check/build issues introduced by the admin changes so the app is deployable.",
+      "reqIds": [
+        "REQ-24"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-update-the-frontend-admin-status-react-query-so-it-does-not-silently-cache-a-false-value-on-transient-errors-e-g-when-the-actor-is-not-ready-yet-and-so-it-always-refetches-when-the-authenticated-identity-actor-changes",
+      "title": "Update the frontend admin-status React Query so it does not silently cache a false value on transient errors (e.g., when the actor is not ready yet), and so it always refetches when the authenticated identity/actor changes.",
+      "reqIds": [
+        "REQ-25"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-fix-the-self-bootstrap-admin-ui-flow-so-the-grant-myself-admin-access-action-cannot-run-until-an-authenticated-actor-is-available-and-so-the-ui-reliably-transitions-to-the-real-admin-page-immediately-after-bootstrap-succeeds-no-manual-refresh-required",
+      "title": "Fix the self-bootstrap admin UI flow so the 'Grant Myself Admin Access' action cannot run until an authenticated actor is available, and so the UI reliably transitions to the real admin page immediately after bootstrap succeeds (no manual refresh required).",
+      "reqIds": [
+        "REQ-26"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-make-the-gelato-sync-ui-at-route-admin-sync-accessible-to-any-authenticated-user-not-admin-only-by-removing-all-admin-status-gating-logic-from-the-page-including-the-bootstrap-flow-and-access-denied-screen-for-non-admin-users",
+      "title": "Make the Gelato sync UI at route \"/admin/sync\" accessible to any authenticated user (not admin-only) by removing all admin-status gating logic from the page, including the bootstrap flow and access-denied screen for non-admin users.",
+      "reqIds": [
+        "REQ-29"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-update-the-site-navigation-so-users-can-reliably-reach-the-gelato-sync-page-without-needing-admin-status-remove-the-admin-only-condition-for-showing-the-navigation-link-or-rename-it-to-a-non-admin-label-if-appropriate-while-keeping-all-user-facing-text-in-english",
+      "title": "Update the site navigation so users can reliably reach the Gelato sync page without needing admin status (remove the admin-only condition for showing the navigation link, or rename it to a non-admin label if appropriate), while keeping all user-facing text in English.",
+      "reqIds": [
+        "REQ-30"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-perform-a-clean-rebuild-type-check-of-frontend-and-backend-after-removing-the-admin-checks-and-fix-any-compilation-type-lint-or-build-issues-introduced-so-the-app-remains-deployable",
+      "title": "Perform a clean rebuild/type-check of frontend and backend after removing the admin checks, and fix any compilation, type, lint, or build issues introduced so the app remains deployable.",
+      "reqIds": [
+        "REQ-32"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-ensure-the-frontend-gelato-sync-page-admin-sync-continues-to-work-with-the-real-imported-data-by-showing-clear-success-failure-feedback-based-on-the-backend-response-and-by-rendering-the-real-product-list-returned-by-getgelatocatalog-without-assuming-placeholder-fields",
+      "title": "Ensure the frontend Gelato Sync page (`/admin/sync`) continues to work with the real imported data by showing clear success/failure feedback based on the backend response and by rendering the real product list returned by `getGelatoCatalog()` without assuming placeholder fields.",
+      "reqIds": [
+        "REQ-35"
+      ],
+      "version": 1
     }
   ],
   "new_feature_requests": [
@@ -178,6 +264,58 @@
       "summary": "Audit and correct any backend HTTP outcall usage and error handling so the canister build remains deterministic and does not fail during installation/upgrade due to traps or invalid declarations.",
       "reqIds": [
         "REQ-12"
+      ],
+      "status": "pending"
+    },
+    {
+      "id": "AR-21",
+      "summary": "Run a clean rebuild/type-check of both frontend and backend after the changes and fix any compilation/build issues introduced by the admin-flow fixes so the project is deployable.",
+      "reqIds": [
+        "REQ-28"
+      ],
+      "status": "pending"
+    },
+    {
+      "id": "AR-22",
+      "summary": "Remove all admin checks so the Gelato sync page (/admin/sync) and related Gelato sync APIs are accessible without admin privileges",
+      "reqIds": [],
+      "status": "pending"
+    },
+    {
+      "id": "AR-25",
+      "summary": "Remove the admin-only authorization checks from the backend methods that power the Gelato sync page so they can be called by any authenticated user: \"getGelatoCatalog\" and \"syncGelatoCatalog\" (and any other directly-related Gelato sync endpoints currently requiring #admin).",
+      "reqIds": [
+        "REQ-31"
+      ],
+      "status": "pending"
+    },
+    {
+      "id": "AR-26",
+      "summary": "Fix Gelato catalog sync to call the real Gelato API and import actual items (remove hard-coded sample products)",
+      "reqIds": [],
+      "status": "pending"
+    },
+    {
+      "id": "AR-27",
+      "summary": "Update the backend Gelato catalog sync so it uses the real Gelato API response from the existing HTTP outcall (currently `performGelatoCatalogSync()` ignores the response and always writes two sample products) and populates the in-canister `gelatoCatalog` with real items returned by Gelato.",
+      "reqIds": [
+        "REQ-33"
+      ],
+      "status": "pending"
+    },
+    {
+      "id": "AR-28",
+      "summary": "Implement an \"import into store\" behavior during Gelato sync so that real Gelato catalog items become purchasable store products returned by `getProducts()` (i.e., `syncGelatoCatalog()` should update the `products` map using the real Gelato items).",
+      "reqIds": [
+        "REQ-34"
+      ],
+      "status": "pending"
+    },
+    {
+      "id": "AR-30",
+      "summary": "Run a clean rebuild/type-check for both backend and frontend after the Gelato sync changes and fix any compilation/build issues introduced so the app remains deployable.",
+      "reqIds": [
+        "REQ-36"
       ],
       "status": "pending"
     }

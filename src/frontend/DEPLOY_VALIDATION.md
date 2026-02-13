@@ -1,10 +1,7 @@
-# Frontend Deployment Validation
+# Deployment Validation Guide
 
-This document outlines the validation steps to run before deploying to production, including clean rebuild procedures and state-reset deployment workflows.
+This document outlines the validation steps to ensure the application is ready for deployment and functions correctly after deployment.
 
-## Pre-Deployment Validation Commands
+## Pre-Deployment Validation
 
-Run these commands in order from the project root:
-
-### 1. Clean Install
-
+### 1. Frontend Build Check

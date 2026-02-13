@@ -1,6 +1,6 @@
 {
   "frontend/src/App.tsx": "Main application component with TanStack Router setup, defining all routes with a shared layout including header and footer, removed unused imports.",
-  "frontend/src/hooks/useQueries.ts": "React Query hooks for all backend operations including products, user profiles, Stripe configuration, Gelato catalog sync, admin status, and Stripe session status.",
+  "frontend/src/hooks/useQueries.ts": "React Query hooks for all backend operations with enhanced error handling that maps backend traps to concise English messages, ensures proper query invalidation and refetching after Gelato sync so the UI updates immediately with new last sync time/status and product list, and maintains scoped admin queries to prevent cross-session leakage.",
   "frontend/src/hooks/useCreateCheckoutSession.ts": "Custom hook for creating Stripe checkout sessions with production-safe URL generation that preserves non-secret routing parameters and validates session URLs before redirecting.",
   "frontend/src/store/cart.ts": "Zustand store for client-side cart management with persistence, supporting add/remove/update operations and total calculations.",
   "frontend/src/pages/Home.tsx": "Marketing home page with hero section, featured prints grid, and features section, using relative imports and updated placeholder image path.",
@@ -9,8 +9,8 @@
   "frontend/src/pages/Cart.tsx": "Shopping cart page with Stripe configuration validation, displaying warning and disabling checkout when payment system is not configured, with proper error handling for checkout flow.",
   "frontend/src/pages/PaymentSuccess.tsx": "Payment success confirmation page that clears cart and displays order confirmation, using relative imports and robust URL parameter parsing for both query and hash routing.",
   "frontend/src/pages/PaymentFailure.tsx": "Payment cancellation/failure page with recovery options, using relative imports.",
-  "frontend/src/pages/admin/AdminSync.tsx": "Admin-only Gelato catalog sync page with access control, enhanced error handling displaying specific error messages, and safe date formatting with fallback for invalid timestamps.",
-  "frontend/src/components/SiteHeader.tsx": "Site header with navigation, cart icon, and login/logout button, using relative imports and removed unused imports.",
+  "frontend/src/pages/admin/AdminSync.tsx": "Gelato catalog sync page accessible to authenticated users, showing login-required message for anonymous users and full sync UI with resilient product rendering that safely handles missing/empty fields, guards against non-finite price values, and displays detailed sync feedback including product count from the backend response.",
+  "frontend/src/components/SiteHeader.tsx": "Site header with navigation, cart icon, and login/logout button that shows \"Gelato Sync\" link for all authenticated users without admin-status dependency.",
   "frontend/src/components/SiteFooter.tsx": "Site footer with about section, shipping info emphasizing physical prints, social media links, and Caffeine attribution with UTM tracking.",
   "frontend/src/components/ShippingBadge.tsx": "Reusable badge component displaying \"Free Shipping\" with truck icon, used across store, product detail, and cart pages.",
   "frontend/src/components/PhysicalFulfillmentNotice.tsx": "Alert component emphasizing that products are physical prints with no digital downloads, used on product detail, cart, and success pages.",
@@ -21,7 +21,8 @@
   "frontend/src/index.css": "Global styles with OKLCH color system using warm neutral palette (browns, tans, beiges) for premium photography aesthetic in both light and dark modes.",
   "frontend/tailwind.config.js": "Tailwind configuration with custom color tokens, Inter and Playfair Display fonts, custom border radius, and soft shadows for premium feel.",
   "frontend/public/assets/placeholder-print.svg": "SVG placeholder image for products without images, ensuring all static asset references resolve correctly in production builds.",
-  "frontend/src/utils/urlParams.ts": "Utility functions for safely handling URL parameters in production, including parsing URL/hash parameters, session storage management, secret parameter handling with automatic URL cleanup, and generating production-safe Stripe return URLs that preserve non-secret routing parameters while filtering out sensitive data.",
-  "frontend/DEPLOY_VALIDATION.md": "Comprehensive deployment validation documentation including pre-deployment validation commands, complete clean rebuild + state-reset deployment workflow with copy/paste-ready commands, troubleshooting guidance for choosing upgrade vs reinstall, security notes about secret handling, and explicit reference to the production smoke test checklist.",
-  "frontend/PRODUCTION_SMOKE_TEST_CHECKLIST.md": "Comprehensive post-deployment checklist covering smoke tests for all pages, admin configuration steps (Internet Identity login, Stripe setup), full checkout flow verification, admin access control testing, and troubleshooting guidance."
+  "frontend/src/utils/urlParams.ts": "Utility functions for parsing and managing URL parameters with support for hash-based routing, session storage persistence, secure secret handling, and production-safe URL generation that filters sensitive parameters for Stripe checkout return URLs.",
+  "frontend/DEPLOY_VALIDATION.md": "Deployment validation documentation updated to include frontend rebuild and type-check validation steps, with notes on the new Gelato sync access behavior for authenticated users.",
+  "frontend/PRODUCTION_SMOKE_TEST_CHECKLIST.md": "Comprehensive post-deployment checklist updated to reflect that any authenticated user can access and use /admin/sync, with login-required message for logged-out users.",
+  "frontend/src/components/GelatoAdminBootstrapCard.tsx": "One-click admin bootstrap UI component that waits for authenticated actor to be ready before enabling the button, displays a connecting state while actor initializes, handles the self-bootstrap mutation with loading/success/error states, and shows clear error messages when admin already exists."
 }

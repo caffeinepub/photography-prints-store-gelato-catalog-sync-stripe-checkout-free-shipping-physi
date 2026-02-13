@@ -1,33 +1,38 @@
-import { useIsCallerAdmin, useGetGelatoCatalog, useSyncGelatoCatalog } from '../../hooks/useQueries';
+import { useGetGelatoCatalog, useSyncGelatoCatalog } from '../../hooks/useQueries';
+import { useInternetIdentity } from '../../hooks/useInternetIdentity';
 import { Button } from '../../components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '../../components/ui/card';
 import { Alert, AlertDescription } from '../../components/ui/alert';
 import { RefreshCw, CheckCircle2, XCircle, AlertCircle } from 'lucide-react';
-import AccessDeniedScreen from '../../components/AccessDeniedScreen';
 
 export default function AdminSync() {
-  const { data: isAdmin, isLoading: isAdminLoading } = useIsCallerAdmin();
-  const { data: catalog, isLoading: catalogLoading } = useGetGelatoCatalog();
+  const { identity } = useInternetIdentity();
+  const { data: catalog, isLoading: catalogLoading, refetch } = useGetGelatoCatalog();
   const syncMutation = useSyncGelatoCatalog();
 
-  if (isAdminLoading) {
+  const isAuthenticated = !!identity && !identity.getPrincipal().isAnonymous();
+
+  // Show login required message for anonymous users
+  if (!isAuthenticated) {
     return (
       <div className="container py-20 text-center">
-        <p className="text-muted-foreground">Loading...</p>
+        <Alert className="mx-auto max-w-md">
+          <AlertCircle className="h-4 w-4" />
+          <AlertDescription>
+            Please log in to access the Gelato catalog sync page.
+          </AlertDescription>
+        </Alert>
       </div>
     );
   }
 
-  if (!isAdmin) {
-    return <AccessDeniedScreen />;
-  }
-
   const handleSync = async () => {
     try {
-      await syncMutation.mutateAsync();
+      const result = await syncMutation.mutateAsync();
+      // Refetch catalog to show updated data
+      await refetch();
     } catch (error: any) {
       console.error('Sync error:', error);
-      // Error is already handled by mutation state
     }
   };
 
@@ -41,10 +46,30 @@ export default function AdminSync() {
     }
   };
 
+  const formatPrice = (price: number): string => {
+    // Guard against non-finite values
+    if (!isFinite(price) || isNaN(price)) {
+      return '$0.00';
+    }
+    return `$${price.toFixed(2)}`;
+  };
+
+  const getSyncStatusMessage = () => {
+    if (syncMutation.isSuccess && syncMutation.data) {
+      const { status, productCount } = syncMutation.data;
+      if (status === 'success') {
+        return `Catalog synced successfully! ${Number(productCount)} product${Number(productCount) !== 1 ? 's' : ''} imported.`;
+      } else {
+        return 'Sync completed but no products were imported. Please check your Gelato API configuration.';
+      }
+    }
+    return null;
+  };
+
   return (
     <div className="container py-12">
       <div className="mx-auto max-w-4xl">
-        <h1 className="mb-8 text-3xl font-bold">Admin: Gelato Catalog Sync</h1>
+        <h1 className="mb-8 text-3xl font-bold">Gelato Catalog Sync</h1>
 
         <div className="space-y-6">
           <Card>
@@ -76,7 +101,7 @@ export default function AdminSync() {
                 <div className="space-y-1">
                   <p className="text-sm font-medium">Products in Catalog</p>
                   <p className="text-sm text-muted-foreground">
-                    {catalogLoading ? 'Loading...' : `${catalog?.products.length || 0} products`}
+                    {catalogLoading ? 'Loading...' : `${catalog?.products.length || 0} product${catalog?.products.length !== 1 ? 's' : ''}`}
                   </p>
                 </div>
               </div>
@@ -100,10 +125,10 @@ export default function AdminSync() {
                 )}
               </Button>
 
-              {syncMutation.isSuccess && (
+              {syncMutation.isSuccess && getSyncStatusMessage() && (
                 <Alert>
                   <CheckCircle2 className="h-4 w-4" />
-                  <AlertDescription>Catalog synced successfully!</AlertDescription>
+                  <AlertDescription>{getSyncStatusMessage()}</AlertDescription>
                 </Alert>
               )}
 
@@ -111,7 +136,9 @@ export default function AdminSync() {
                 <Alert variant="destructive">
                   <AlertCircle className="h-4 w-4" />
                   <AlertDescription>
-                    Failed to sync catalog. {syncMutation.error instanceof Error ? syncMutation.error.message : 'Please try again.'}
+                    {syncMutation.error instanceof Error 
+                      ? syncMutation.error.message 
+                      : 'Failed to sync catalog. Please try again.'}
                   </AlertDescription>
                 </Alert>
               )}
@@ -130,13 +157,13 @@ export default function AdminSync() {
                 <div className="space-y-2">
                   {catalog.products.map((product) => (
                     <div key={product.id} className="flex items-center justify-between rounded border p-3">
-                      <div>
-                        <p className="font-medium">{product.name}</p>
-                        {product.description && (
+                      <div className="flex-1">
+                        <p className="font-medium">{product.name || 'Untitled Product'}</p>
+                        {product.description && product.description.trim() && (
                           <p className="text-sm text-muted-foreground">{product.description}</p>
                         )}
                       </div>
-                      <span className="text-sm font-semibold">${product.price.toFixed(2)}</span>
+                      <span className="ml-4 text-sm font-semibold">{formatPrice(product.price)}</span>
                     </div>
                   ))}
                 </div>

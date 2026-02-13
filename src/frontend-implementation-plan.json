@@ -1,37 +1,52 @@
 {
   "kind": "implementation_plan",
   "version": "1.0",
-  "title": "Document clean rebuild + state-reset redeploy workflow for production deployments",
+  "title": "Frontend: make Gelato Sync page resilient to real Gelato import data",
   "requirements": [
     {
-      "id": "REQ-16",
-      "summary": "Add a complete, copy/paste-ready clean rebuild + deterministic canister build + state-reset reinstall redeploy procedure for resolving generic production install/upgrade failures.",
+      "id": "REQ-35",
+      "summary": "Update the /admin/sync Gelato Sync UI to show clear success/failure feedback from the backend response and render real Gelato catalog products without assuming placeholder-only fields.",
       "acceptanceCriteria": [
-        "`frontend/DEPLOY_VALIDATION.md` contains a complete, copy/paste-ready command sequence (not truncated) that covers clean install, build/type-check, and canister build steps from the project root.",
-        "The documentation explicitly includes a production redeploy command/path that resets canister state (reinstall) and clearly warns that this will wipe canister state.",
-        "The documented steps do not instruct users to modify or commit secret keys; they explicitly remind that secrets must not be logged or committed.",
-        "A developer following the doc can reproduce the intended “clean rebuild + state reset + redeploy” workflow without guessing missing steps."
+        "After running \"Sync Catalog Now\", the UI updates to show the new last sync time, sync result (Success/Failed), and an updated list of real Gelato products.",
+        "Any user-facing error shown on failure is in English and does not expose raw traps; it should display a concise message and allow retry.",
+        "The page remains accessible to authenticated (non-anonymous) users as it is now (no new admin gating added)."
       ],
       "file_operations": [
         {
-          "path": "frontend/DEPLOY_VALIDATION.md",
+          "path": "frontend/src/pages/admin/AdminSync.tsx",
           "operation": "modify",
-          "description": "Expand the deployment validation doc to include an explicit, end-to-end “clean rebuild + state reset + redeploy” section with a complete command sequence (run from repo root) covering: (1) clean dependency install (including removing local build artifacts as appropriate), (2) frontend type-check + build commands, (3) deterministic Motoko canister build commands, and (4) production redeploy commands including a full canister state reset via reinstall for cases where upgrade fails with a generic install/upgrade error. Include an explicit WARNING that reinstall wipes all canister state, and add explicit guidance to avoid logging/committing secrets (e.g., Stripe keys, environment values). Ensure the commands are copy/paste-ready and not truncated."
+          "description": "Improve sync feedback by reading the sync mutation result (CatalogSyncResponse) and presenting a concise English success/failure message (including productCount when available), while keeping the existing authenticated-only access behavior unchanged (no new admin gating). Make catalog rendering resilient to real data by safely handling missing/empty fields (e.g., name/description/price) and avoiding runtime errors when formatting price (guard against non-finite values before calling toFixed)."
+        },
+        {
+          "path": "frontend/src/hooks/useQueries.ts",
+          "operation": "modify",
+          "description": "Harden the Gelato sync mutation and catalog query error handling to avoid surfacing raw backend traps to the UI. Map known failure modes to concise English messages (e.g., 'Failed to sync catalog. Please try again.') and ensure queries are invalidated/refetched so the /admin/sync page updates last sync time/status and product list after a successful sync."
         }
       ]
     },
     {
-      "id": "REQ-17",
-      "summary": "Add troubleshooting guidance for choosing upgrade vs state-reset reinstall and reference the post-deploy smoke test checklist.",
+      "id": "REQ-36",
+      "summary": "Ensure the frontend remains buildable and type-safe after Gelato sync changes, and document the validation steps for real-catalog sync flows.",
       "acceptanceCriteria": [
-        "`frontend/DEPLOY_VALIDATION.md` includes guidance for choosing between normal deploy/upgrade and a state-reset reinstall based on symptoms (e.g., repeated generic deployment errors).",
-        "The doc links to or explicitly references `frontend/PRODUCTION_SMOKE_TEST_CHECKLIST.md` as the required post-deploy verification step."
+        "Backend canister builds successfully with the updated Gelato sync logic.",
+        "Frontend builds successfully (TypeScript + Vite build) with no new type errors.",
+        "No runtime exceptions occur when loading the Store page, Home page, or Gelato Sync page after syncing real products."
       ],
       "file_operations": [
         {
+          "path": "frontend/src/backend.d.ts",
+          "operation": "modify",
+          "description": "Align the frontend type declarations used by the Gelato Sync page with any updated candid-generated shapes needed for real catalog data (e.g., optionality or field presence). Keep the types compatible with existing pages that read getGelatoCatalog() and syncGelatoCatalog()."
+        },
+        {
+          "path": "frontend/PRODUCTION_SMOKE_TEST_CHECKLIST.md",
+          "operation": "modify",
+          "description": "Update the Gelato Sync section to explicitly validate real Gelato-imported data scenarios (success shows updated time/status and renders real product rows; failure shows concise English error and allows retry), and add a quick check that Store/Home/ProductDetail pages still load without runtime errors after syncing."
+        },
+        {
           "path": "frontend/DEPLOY_VALIDATION.md",
           "operation": "modify",
-          "description": "Add a short “Troubleshooting” section explaining when to choose a normal upgrade vs a state-reset reinstall (e.g., repeated generic install/upgrade failures, suspected incompatible state/migrations). Explicitly reference `frontend/PRODUCTION_SMOKE_TEST_CHECKLIST.md` as the required immediate post-redeploy verification step, and include a reminder to run it after both upgrade and reinstall deploy paths."
+          "description": "Expand the pre-deployment validation to include running frontend type-check/build and a brief manual verification flow for /admin/sync using real imported products (confirm updated last sync fields and product list), ensuring the app remains deployable."
         }
       ]
     }

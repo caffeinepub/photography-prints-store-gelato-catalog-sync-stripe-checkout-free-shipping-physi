@@ -1,36 +1,52 @@
 {
   "kind": "coverage_report",
   "version": "1.0",
-  "generatedAt": "2026-02-13T08:44:31.457Z",
+  "generatedAt": "2026-02-13T10:31:55.139Z",
   "sources": {
     "buildRequest": true,
     "implementationPlan": true
   },
   "requirements": {
-    "total": 2,
-    "implemented": 2,
+    "total": 4,
+    "implemented": 1,
     "items": [
       {
-        "id": "REQ-16",
-        "summary": "Document a repeatable “clean rebuild + state reset + redeploy” procedure for production deployments, including the exact commands to (1) clean/install dependencies, (2) type-check/build the frontend, (3) build the Motoko canister deterministically, and (4) redeploy using a full canister state reset (reinstall) when an upgrade fails with a generic install/upgrade error.",
+        "id": "REQ-33",
+        "summary": "Update the backend Gelato catalog sync so it uses the real Gelato API response from the existing HTTP outcall (currently `performGelatoCatalogSync()` ignores the response and always writes two sample products) and populates the in-canister `gelatoCatalog` with real items returned by Gelato.",
+        "status": "unknown",
+        "plannedFiles": [],
+        "matchedFiles": []
+      },
+      {
+        "id": "REQ-34",
+        "summary": "Implement an \"import into store\" behavior during Gelato sync so that real Gelato catalog items become purchasable store products returned by `getProducts()` (i.e., `syncGelatoCatalog()` should update the `products` map using the real Gelato items).",
+        "status": "unknown",
+        "plannedFiles": [],
+        "matchedFiles": []
+      },
+      {
+        "id": "REQ-35",
+        "summary": "Ensure the frontend Gelato Sync page (`/admin/sync`) continues to work with the real imported data by showing clear success/failure feedback based on the backend response and by rendering the real product list returned by `getGelatoCatalog()` without assuming placeholder fields.",
         "status": "implemented",
         "plannedFiles": [
-          "frontend/DEPLOY_VALIDATION.md"
+          "frontend/src/pages/admin/AdminSync.tsx",
+          "frontend/src/hooks/useQueries.ts"
         ],
         "matchedFiles": [
-          "frontend/DEPLOY_VALIDATION.md"
+          "frontend/src/pages/admin/AdminSync.tsx",
+          "frontend/src/hooks/useQueries.ts"
         ]
       },
       {
-        "id": "REQ-17",
-        "summary": "Add a short troubleshooting section to the deployment validation documentation that explains when to choose an upgrade vs a state-reset reinstall (e.g., generic upgrade/install errors), and references the existing production smoke test checklist to run immediately after a successful redeploy.",
-        "status": "implemented",
+        "id": "REQ-36",
+        "summary": "Run a clean rebuild/type-check for both backend and frontend after the Gelato sync changes and fix any compilation/build issues introduced so the app remains deployable.",
+        "status": "missing",
         "plannedFiles": [
+          "frontend/src/backend.d.ts",
+          "frontend/PRODUCTION_SMOKE_TEST_CHECKLIST.md",
           "frontend/DEPLOY_VALIDATION.md"
         ],
-        "matchedFiles": [
-          "frontend/DEPLOY_VALIDATION.md"
-        ]
+        "matchedFiles": []
       }
     ]
   },
@@ -40,7 +56,8 @@
     "feature_evidence.json",
     "frontend-file-summaries.txt",
     "frontend-implementation-plan.json",
-    "frontend/DEPLOY_VALIDATION.md",
+    "frontend/src/hooks/useQueries.ts",
+    "frontend/src/pages/admin/AdminSync.tsx",
     "frontend/src/utils/urlParams.ts",
     "project_state.json",
     "scratch/component-selection.json",

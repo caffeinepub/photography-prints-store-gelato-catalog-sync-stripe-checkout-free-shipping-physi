@@ -1,54 +1,51 @@
 {
   "kind": "spec_vs_diff_report",
   "version": "1.0",
-  "generatedAt": "2026-02-13T08:44:31.454Z",
-  "summary": "The diff does not implement the requested deployment documentation updates in a complete, copy/paste-ready way. `frontend/DEPLOY_VALIDATION.md` appears to have been started but is truncated/unfinished in the provided diff summary, and there is no visible troubleshooting section or reference to the production smoke test checklist. Several unrelated code changes were made in backend and frontend utilities/pages that were not requested by the BuildRequest.",
+  "generatedAt": "2026-02-13T10:31:55.136Z",
+  "summary": "Frontend updates add safer querying/mutation error handling and improve the /admin/sync page UI to display sync status and render catalog data more defensively. The provided backend diff is truncated before any Gelato sync implementation details, so it’s not possible to verify that real Gelato API responses are parsed/imported or that failure behavior preserves prior catalog state.",
   "missing_requirements": [
     {
-      "id": "REQ-16",
-      "requirement": "Document a repeatable “clean rebuild + state reset + redeploy” procedure for production deployments in `frontend/DEPLOY_VALIDATION.md`, including exact commands for clean install, frontend type-check/build, deterministic Motoko canister build, and production redeploy with full canister state reset (reinstall) including an explicit warning about wiping canister state; also remind not to log/commit secrets.",
-      "reason": "The `frontend/DEPLOY_VALIDATION.md` content shown is incomplete/truncated right after starting the “Clean Install” section and does not provide the complete command sequence, reinstall/state-wipe warning, deterministic Motoko build steps, or explicit secrets guidance in the visible diff summary.",
+      "id": "REQ-33",
+      "requirement": "Update backend Gelato catalog sync to use the real Gelato API response from the existing HTTP outcall, populate in-canister gelatoCatalog with real items, update lastSyncTime/lastSyncSuccessful based on parse success, and on failures do not trap and preserve previously-synced catalog.",
+      "reason": "The backend diff excerpt shows type/state definitions (e.g., GelatoProduct, gelatoCatalog vars) but does not include (or is truncated before) the implementation of performGelatoCatalogSync()/syncGelatoCatalog()/getGelatoCatalog() where parsing, success criteria, and failure preservation behavior would be implemented.",
       "evidence": [
-        "frontend/DEPLOY_VALIDATION.md (shows only header and start of section: '### 1. Clean Install' followed by an empty code block start)"
+        "backend/main.mo (truncated; no sync/parsing logic shown)"
       ]
     },
     {
-      "id": "REQ-17",
-      "requirement": "Add a troubleshooting section to `frontend/DEPLOY_VALIDATION.md` explaining when to choose upgrade vs state-reset reinstall (e.g., generic install/upgrade errors) and reference `frontend/PRODUCTION_SMOKE_TEST_CHECKLIST.md` as required post-deploy verification.",
-      "reason": "No troubleshooting section or guidance is visible in the provided `frontend/DEPLOY_VALIDATION.md` snippet, and there is no visible link/reference to `frontend/PRODUCTION_SMOKE_TEST_CHECKLIST.md` in the diff summary.",
+      "id": "REQ-34",
+      "requirement": "Implement import-into-store behavior during Gelato sync so synced Gelato items become store products returned by getProducts(), with stable ids derived from Gelato ids, non-empty titles, at least one size variant with non-zero priceCents when available, imageUrl empty when Gelato provides none, and CatalogSyncResponse.productCount consistent with store products after import.",
+      "reason": "The backend diff excerpt shows a products map and types, but does not show any code that updates the products map during sync, derives ids, maps variants/prices, or sets imageUrl defaults. Because the relevant functions are not visible in the truncated backend diff, implementation cannot be confirmed.",
       "evidence": [
-        "frontend/DEPLOY_VALIDATION.md (no visible troubleshooting content or checklist reference in the shown content)"
+        "backend/main.mo (truncated; no product import logic shown)"
+      ]
+    },
+    {
+      "id": "REQ-36",
+      "requirement": "Run a clean rebuild/type-check for both backend and frontend and fix compilation/build issues so the app remains deployable.",
+      "reason": "The diff summary contains code changes but provides no build/type-check results or other evidence that backend/TS/Vite builds succeed and no runtime exceptions occur on key pages.",
+      "evidence": [
+        "backend/main.mo",
+        "frontend/src/hooks/useQueries.ts",
+        "frontend/src/pages/admin/AdminSync.tsx"
       ]
     }
   ],
   "hallucinated_features": [
     {
-      "description": "Backend Motoko actor logic changes unrelated to deployment documentation (e.g., authorization/user profile/products/Stripe logic present/modified).",
-      "reason": "BuildRequest is documentation-only for deploy procedure; it explicitly lists non-goals like changing Stripe/Gelato/user-profile behavior as part of this work.",
-      "evidence": [
-        "backend/main.mo"
-      ]
-    },
-    {
-      "description": "Added/expanded URL parameter parsing and session storage utilities (including hash routing support and removing parameters from hash).",
-      "reason": "Not requested by REQ-16/REQ-17; unrelated to deployment documentation.",
+      "description": "Added a general-purpose URL parameter + sessionStorage persistence utility (including functions for storing/clearing session parameters and manipulating hash/query params).",
+      "reason": "This functionality is not part of the Gelato catalog sync requirements (REQ-33 to REQ-36) and is unrelated to using real Gelato API results or ensuring the /admin/sync page renders imported data.",
       "evidence": [
         "frontend/src/utils/urlParams.ts"
       ]
-    },
-    {
-      "description": "Broad set of frontend feature/component changes summarized (checkout flow, admin sync error handling, theme/CSS, etc.).",
-      "reason": "Not requested; BuildRequest is specifically about adding deployment validation + troubleshooting documentation.",
-      "evidence": [
-        "frontend-file-summaries.txt"
-      ]
     }
   ],
-  "confidence": 0.72,
+  "confidence": 0.62,
   "changed_files": [
     "backend/main.mo",
     "frontend-file-summaries.txt",
-    "frontend/DEPLOY_VALIDATION.md",
+    "frontend/src/hooks/useQueries.ts",
+    "frontend/src/pages/admin/AdminSync.tsx",
     "frontend/src/utils/urlParams.ts",
     "project_state.json"
   ]

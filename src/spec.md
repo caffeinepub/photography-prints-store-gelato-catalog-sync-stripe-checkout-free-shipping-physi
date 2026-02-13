@@ -1,11 +1,13 @@
 # Specification
 
 ## Summary
-**Goal:** Add clear, copy/paste-ready documentation for a repeatable clean rebuild + canister state reset + redeploy procedure to resolve generic production deployment errors.
+**Goal:** Replace placeholder Gelato catalog syncing with real Gelato API imports so synced items populate both the Gelato catalog and the store’s purchasable products.
 
 **Planned changes:**
-- Update `frontend/DEPLOY_VALIDATION.md` with a complete command sequence (from project root) to clean/install dependencies, type-check/build the frontend, deterministically build the Motoko canister, and redeploy in production using a full canister state reset (reinstall) when upgrades fail with generic errors.
-- Add explicit warnings that state-reset reinstall wipes canister state and reminders not to log/commit secrets or secret keys.
-- Add a short troubleshooting section describing when to use a normal upgrade vs a state-reset reinstall and reference `frontend/PRODUCTION_SMOKE_TEST_CHECKLIST.md` as the required post-deploy verification step.
+- Update backend Gelato catalog sync to parse and store real products returned by the existing Gelato HTTP outcall, instead of writing hard-coded sample items.
+- Ensure sync failure handling does not trap: preserve the previous catalog, set `lastSyncSuccessful = false`, and update `lastSyncTime` appropriately.
+- Implement “import into store” during sync by deriving store products from synced Gelato items (stable ids, titles, variants/prices when available, and empty `imageUrl` when missing so the frontend fallback is used).
+- Update the frontend `/admin/sync` page to render real Gelato catalog data and show clear success/failure feedback based on the backend response without assuming placeholder fields.
+- Run a clean rebuild/type-check for backend and frontend and fix any build/type issues introduced by the changes.
 
-**User-visible outcome:** Developers have a documented, step-by-step “clean rebuild + state reset + redeploy” workflow (including when to use it) to recover from repeated generic production deployment failures and can immediately run the production smoke test checklist afterward.
+**User-visible outcome:** Admin users can click “Sync Catalog Now” to import real Gelato items; the sync page shows updated sync status and a real product list, and the store product list includes the newly imported purchasable items.

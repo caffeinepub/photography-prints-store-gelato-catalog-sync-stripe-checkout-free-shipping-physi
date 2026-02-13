@@ -1,11 +1,11 @@
 import Map "mo:core/Map";
-import Text "mo:core/Text";
 import Runtime "mo:core/Runtime";
 import OutCall "http-outcalls/outcall";
 import Stripe "stripe/stripe";
 import AccessControl "authorization/access-control";
 import MixinAuthorization "authorization/MixinAuthorization";
 import List "mo:core/List";
+import Text "mo:core/Text";
 import Iter "mo:core/Iter";
 import Time "mo:core/Time";
 import Principal "mo:core/Principal";
@@ -67,8 +67,8 @@ actor {
   var configuration : ?Stripe.StripeConfiguration = null;
 
   public query ({ caller }) func getCallerUserProfile() : async ?UserProfile {
-    if (not AccessControl.hasPermission(accessControlState, caller, #user)) {
-      Runtime.trap("Unauthorized: Only users can view profiles. ");
+    if (not (AccessControl.hasPermission(accessControlState, caller, #user))) {
+      Runtime.trap("Unauthorized: Only users can view profiles");
     };
     userProfiles.get(caller);
   };
@@ -87,10 +87,12 @@ actor {
     userProfiles.add(caller, profile);
   };
 
+  // Public query - guests can browse products
   public query ({ caller }) func getProducts() : async [Print] {
     products.values().toArray();
   };
 
+  // Public query - guests need to know if Stripe is configured
   public query ({ caller }) func isStripeConfigured() : async Bool {
     configuration != null;
   };
@@ -148,14 +150,12 @@ actor {
     storeStatus;
   };
 
+  // Public query - guests can browse catalog
   public query ({ caller }) func getGelatoCatalog() : async {
     products : [GelatoProduct];
     lastSyncTime : ?Int;
     lastSyncSuccessful : Bool;
   } {
-    if (not AccessControl.hasPermission(accessControlState, caller, #admin)) {
-      Runtime.trap("Unauthorized: Only admins can view Gelato catalog");
-    };
     let lastSyncTime = switch (lastCatalogSyncTime) {
       case (null) { null };
       case (?time) { ?time };
@@ -167,9 +167,10 @@ actor {
     };
   };
 
+  // Admin-only - syncing catalog is an administrative operation
   public shared ({ caller }) func syncGelatoCatalog() : async CatalogSyncResponse {
     if (not AccessControl.hasPermission(accessControlState, caller, #admin)) {
-      Runtime.trap("Unauthorized: Only admins can perform this action");
+      Runtime.trap("Unauthorized: Only admins can sync the catalog");
     };
 
     await performGelatoCatalogSync();
@@ -233,5 +234,41 @@ actor {
       };
     };
   };
-};
 
+  // Bootstrap function - intentionally no auth check for initial admin setup
+  public shared ({ caller }) func bootstrapAdmin(adminToken : Text, userProvidedToken : Text) : async () {
+    AccessControl.initialize(accessControlState, caller, adminToken, userProvidedToken);
+  };
+
+  // USER PROFILE MANAGEMENT (consolidated with main profile functions above)
+
+  let userProfilesData = Map.empty<Principal, UserProfile>();
+
+  public shared ({ caller }) func createUserProfile(profile : UserProfile) : async () {
+    if (not AccessControl.hasPermission(accessControlState, caller, #user)) {
+      Runtime.trap("Unauthorized: Only users can create profiles");
+    };
+    userProfilesData.add(caller, profile);
+  };
+
+  public query ({ caller }) func getUserProfileByCaller() : async ?UserProfile {
+    if (not (AccessControl.hasPermission(accessControlState, caller, #user))) {
+      Runtime.trap("Unauthorized: Only users can retrieve own profiles");
+    };
+    userProfilesData.get(caller);
+  };
+
+  public query ({ caller }) func getUserProfileByPrincipal(requestedPrincipal : Principal) : async ?UserProfile {
+    if (caller != requestedPrincipal and not AccessControl.isAdmin(accessControlState, caller)) {
+      Runtime.trap("Unauthorized: Can only view your own profile or admin can view any profile");
+    };
+    userProfilesData.get(requestedPrincipal);
+  };
+
+  public shared ({ caller }) func updateUserProfile(profile : UserProfile) : async () {
+    if (not (AccessControl.hasPermission(accessControlState, caller, #user))) {
+      Runtime.trap("Unauthorized: Only users can update profiles");
+    };
+    userProfilesData.add(caller, profile);
+  };
+};

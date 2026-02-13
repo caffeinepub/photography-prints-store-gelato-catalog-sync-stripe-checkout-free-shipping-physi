@@ -1,63 +1,105 @@
 {
   "kind": "build_request",
-  "title": "Add documented clean rebuild + state-reset redeploy procedure to resolve generic production deployment errors",
-  "priority": "high",
+  "title": "Use real Gelato API results to import products instead of sample placeholders",
+  "priority": "normal",
   "requirements": [
     {
-      "id": "REQ-16",
-      "text": "Document a repeatable “clean rebuild + state reset + redeploy” procedure for production deployments, including the exact commands to (1) clean/install dependencies, (2) type-check/build the frontend, (3) build the Motoko canister deterministically, and (4) redeploy using a full canister state reset (reinstall) when an upgrade fails with a generic install/upgrade error.",
-      "target": "both",
+      "id": "REQ-33",
+      "text": "Update the backend Gelato catalog sync so it uses the real Gelato API response from the existing HTTP outcall (currently `performGelatoCatalogSync()` ignores the response and always writes two sample products) and populates the in-canister `gelatoCatalog` with real items returned by Gelato.",
+      "target": "backend",
       "source": {
         "messageIds": [
-          "recent-5",
-          "recent-6",
-          "recent-7"
+          "msg-1"
         ],
         "quotes": [
-          "The fastest fix now is this: do another clean rebuild + redeploy cycle, but this time *reset all canister state* so the install step can run cleanly.",
-          "Want me to run a full clean rebuild with state reset now?",
-          "Ok"
+          "Use the real gelato API so I can import my items"
         ]
       },
       "acceptanceCriteria": [
-        "`frontend/DEPLOY_VALIDATION.md` contains a complete, copy/paste-ready command sequence (not truncated) that covers clean install, build/type-check, and canister build steps from the project root.",
-        "The documentation explicitly includes a production redeploy command/path that resets canister state (reinstall) and clearly warns that this will wipe canister state.",
-        "The documented steps do not instruct users to modify or commit secret keys; they explicitly remind that secrets must not be logged or committed.",
-        "A developer following the doc can reproduce the intended “clean rebuild + state reset + redeploy” workflow without guessing missing steps."
+        "After running `syncGelatoCatalog()`, `getGelatoCatalog()` returns products that match the real Gelato API response (not the hard-coded Sample Product 1 / Sample Product 2 entries).",
+        "`performGelatoCatalogSync()` no longer overwrites the catalog with the two sample items.",
+        "`lastSyncTime` and `lastSyncSuccessful` are updated based on the real API call outcome (success only when the response is successfully parsed into at least one product).",
+        "Failures to call or parse the Gelato API do not trap the canister; the method completes with `lastSyncSuccessful = false` and preserves the previously-synced catalog."
       ]
     },
     {
-      "id": "REQ-17",
-      "text": "Add a short troubleshooting section to the deployment validation documentation that explains when to choose an upgrade vs a state-reset reinstall (e.g., generic upgrade/install errors), and references the existing production smoke test checklist to run immediately after a successful redeploy.",
-      "target": "frontend",
+      "id": "REQ-34",
+      "text": "Implement an \"import into store\" behavior during Gelato sync so that real Gelato catalog items become purchasable store products returned by `getProducts()` (i.e., `syncGelatoCatalog()` should update the `products` map using the real Gelato items).",
+      "target": "backend",
       "source": {
         "messageIds": [
-          "recent-4",
-          "recent-5"
+          "msg-1"
         ],
         "quotes": [
-          "🙏 Launch unsuccessful: Deployment error",
-          "The deployment failed again, but the error message is too generic to pinpoint a single cause."
+          "Use the real gelato API so I can import my items"
         ]
       },
       "acceptanceCriteria": [
-        "`frontend/DEPLOY_VALIDATION.md` includes guidance for choosing between normal deploy/upgrade and a state-reset reinstall based on symptoms (e.g., repeated generic deployment errors).",
-        "The doc links to or explicitly references `frontend/PRODUCTION_SMOKE_TEST_CHECKLIST.md` as the required post-deploy verification step."
+        "After a successful `syncGelatoCatalog()`, `getProducts()` returns one or more products derived from the synced Gelato catalog (not an empty list and not only manually-admin-updated products).",
+        "Each imported store product has a stable `id` derived from the Gelato item id, a non-empty `title`, and at least one size variant with a non-zero `priceCents` when the Gelato data includes a price.",
+        "If Gelato does not provide an image URL for an item, the imported product’s `imageUrl` is set to an empty string so the existing frontend fallback (`/assets/placeholder-print.svg`) is used.",
+        "`syncGelatoCatalog()` returns a `CatalogSyncResponse.productCount` consistent with the number of store products available after import."
+      ]
+    },
+    {
+      "id": "REQ-35",
+      "text": "Ensure the frontend Gelato Sync page (`/admin/sync`) continues to work with the real imported data by showing clear success/failure feedback based on the backend response and by rendering the real product list returned by `getGelatoCatalog()` without assuming placeholder fields.",
+      "target": "frontend",
+      "source": {
+        "messageIds": [
+          "msg-1"
+        ],
+        "quotes": [
+          "Use the real gelato API so I can import my items"
+        ]
+      },
+      "acceptanceCriteria": [
+        "After running \"Sync Catalog Now\", the UI updates to show the new last sync time, sync result (Success/Failed), and an updated list of real Gelato products.",
+        "Any user-facing error shown on failure is in English and does not expose raw traps; it should display a concise message and allow retry.",
+        "The page remains accessible to authenticated (non-anonymous) users as it is now (no new admin gating added)."
+      ]
+    },
+    {
+      "id": "REQ-36",
+      "text": "Run a clean rebuild/type-check for both backend and frontend after the Gelato sync changes and fix any compilation/build issues introduced so the app remains deployable.",
+      "target": "both",
+      "source": {
+        "messageIds": [
+          "msg-1"
+        ],
+        "quotes": [
+          "Use the real gelato API so I can import my items"
+        ]
+      },
+      "acceptanceCriteria": [
+        "Backend canister builds successfully with the updated Gelato sync logic.",
+        "Frontend builds successfully (TypeScript + Vite build) with no new type errors.",
+        "No runtime exceptions occur when loading the Store page, Home page, or Gelato Sync page after syncing real products."
       ]
     }
   ],
   "constraints": [
-    "Backend must remain a single Motoko actor; keep all Motoko logic in `backend/main.mo`.",
-    "Do not edit files under `frontend/src/components/ui` or other paths listed in `frontend.immutablePaths`.",
-    "Use English for any user-facing text added or updated."
+    "Backend must remain a single Motoko actor in `backend/main.mo` (no additional backend services).",
+    "Do not edit files listed under `frontend.immutablePaths` in SYSTEM_CONTEXT.",
+    "Keep all user-facing text in English."
   ],
   "nonGoals": [
-    "Adding new product/storefront features unrelated to deployment reliability.",
-    "Changing the existing Stripe/Gelato/user-profile behavior as part of this work.",
-    "Introducing external monitoring/alerting services."
+    "Adding third-party authentication providers (only Internet Identity is supported).",
+    "Implementing real-time sync progress updates (no WebSockets).",
+    "Introducing an external database; all state must remain in-canister."
   ],
   "imageRequirements": {
     "required": [],
     "edits": []
+  },
+  "userProfileUpdate": {
+    "goalsToAdd": [],
+    "goalsToRemove": [],
+    "preferencesToAdd": [],
+    "preferencesToRemove": [],
+    "miscToAdd": [],
+    "miscToRemove": [],
+    "fieldsToSet": {},
+    "fieldsToDelete": []
   }
 }

@@ -2,10 +2,11 @@
   "kind": "feature_evidence_report",
   "features": [
     {
-      "featureId": "feature-document-a-repeatable-clean-rebuild-state-reset-redeploy-procedure-for-production-deployments-including-the-exact-commands-to-1-clean-install-dependencies-2-type-check-build-the-frontend-3-build-the-motoko-canister-deterministically-and-4-redeploy-using-a-full-canister-state-reset-reinstall-when-an-upgrade-fails-with-a-generic-install-upgrade-error",
-      "featureTitle": "Document a repeatable “clean rebuild + state reset + redeploy” procedure for production deployments, including the exact commands to (1) clean/install dependencies, (2) type-check/build the frontend, (3) build the Motoko canister deterministically, and (4) redeploy using a full canister state reset (reinstall) when an upgrade fails with a generic install/upgrade error.",
+      "featureId": "feature-ensure-the-frontend-gelato-sync-page-admin-sync-continues-to-work-with-the-real-imported-data-by-showing-clear-success-failure-feedback-based-on-the-backend-response-and-by-rendering-the-real-product-list-returned-by-getgelatocatalog-without-assuming-placeholder-fields",
+      "featureTitle": "Ensure the frontend Gelato Sync page (`/admin/sync`) continues to work with the real imported data by showing clear success/failure feedback based on the backend response and by rendering the real product list returned by `getGelatoCatalog()` without assuming placeholder fields.",
       "files": [
-        "frontend/DEPLOY_VALIDATION.md"
+        "frontend/src/hooks/useQueries.ts",
+        "frontend/src/pages/admin/AdminSync.tsx"
       ],
       "components": [
         "authorization@4.0.0",
@@ -18,28 +19,7 @@
         "github-export-icp-cli@1.0.0"
       ],
       "testIds": [
-        "REQ-16"
-      ],
-      "confidence": "high"
-    },
-    {
-      "featureId": "feature-add-a-short-troubleshooting-section-to-the-deployment-validation-documentation-that-explains-when-to-choose-an-upgrade-vs-a-state-reset-reinstall-e-g-generic-upgrade-install-errors-and-references-the-existing-production-smoke-test-checklist-to-run-immediately-after-a-successful-redeploy",
-      "featureTitle": "Add a short troubleshooting section to the deployment validation documentation that explains when to choose an upgrade vs a state-reset reinstall (e.g., generic upgrade/install errors), and references the existing production smoke test checklist to run immediately after a successful redeploy.",
-      "files": [
-        "frontend/DEPLOY_VALIDATION.md"
-      ],
-      "components": [
-        "authorization@4.0.0",
-        "http-outcalls@3.0.0",
-        "stripe@3.0.0",
-        "core-infrastructure@1.0.2",
-        "shadcn-ui@1.0.0",
-        "build-template-react@1.0.0",
-        "initial-app@1.0.0",
-        "github-export-icp-cli@1.0.0"
-      ],
-      "testIds": [
-        "REQ-17"
+        "REQ-35"
       ],
       "confidence": "high"
     }

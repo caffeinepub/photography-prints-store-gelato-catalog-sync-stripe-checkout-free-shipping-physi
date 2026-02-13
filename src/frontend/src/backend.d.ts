@@ -88,7 +88,9 @@ export enum UserRole {
 }
 export interface backendInterface {
     assignCallerUserRole(user: Principal, role: UserRole): Promise<void>;
+    bootstrapAdmin(adminToken: string, userProvidedToken: string): Promise<void>;
     createCheckoutSession(items: Array<ShoppingItem>, successUrl: string, cancelUrl: string): Promise<string>;
+    createUserProfile(profile: UserProfile): Promise<void>;
     deleteProduct(productId: string): Promise<void>;
     getCallerUserProfile(): Promise<UserProfile | null>;
     getCallerUserRole(): Promise<UserRole>;
@@ -101,6 +103,8 @@ export interface backendInterface {
     getStoreStatus(): Promise<StoreStatus>;
     getStripeSessionStatus(sessionId: string): Promise<StripeSessionStatus>;
     getUserProfile(user: Principal): Promise<UserProfile | null>;
+    getUserProfileByCaller(): Promise<UserProfile | null>;
+    getUserProfileByPrincipal(requestedPrincipal: Principal): Promise<UserProfile | null>;
     isCallerAdmin(): Promise<boolean>;
     isStripeConfigured(): Promise<boolean>;
     saveCallerUserProfile(profile: UserProfile): Promise<void>;
@@ -108,4 +112,5 @@ export interface backendInterface {
     syncGelatoCatalog(): Promise<CatalogSyncResponse>;
     transform(input: TransformationInput): Promise<TransformationOutput>;
     updateProduct(product: Print): Promise<void>;
+    updateUserProfile(profile: UserProfile): Promise<void>;
 }

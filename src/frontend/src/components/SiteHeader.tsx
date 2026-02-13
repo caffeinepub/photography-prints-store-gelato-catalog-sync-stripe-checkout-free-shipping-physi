@@ -1,6 +1,5 @@
 import { useNavigate } from '@tanstack/react-router';
 import { useInternetIdentity } from '../hooks/useInternetIdentity';
-import { useIsCallerAdmin } from '../hooks/useQueries';
 import { useCartStore } from '../store/cart';
 import { Button } from '../components/ui/button';
 import { ShoppingCart } from 'lucide-react';
@@ -10,7 +9,6 @@ export default function SiteHeader() {
   const navigate = useNavigate();
   const { identity, login, clear, loginStatus } = useInternetIdentity();
   const queryClient = useQueryClient();
-  const { data: isAdmin } = useIsCallerAdmin();
   const totalItems = useCartStore((state) => state.getTotalItems());
 
   const isAuthenticated = !!identity;
@@ -57,12 +55,12 @@ export default function SiteHeader() {
             >
               Store
             </button>
-            {isAdmin && (
+            {isAuthenticated && (
               <button
                 onClick={() => navigate({ to: '/admin/sync' })}
                 className="text-sm font-medium transition-colors hover:text-primary"
               >
-                Admin
+                Gelato Sync
               </button>
             )}
           </nav>
